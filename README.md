@@ -1,10 +1,11 @@
 # ClaudeDock
 
-**Three tools for [Claude Code](https://code.claude.com) in one plugin:**
+**Four tools for [Claude Code](https://code.claude.com) in one plugin:**
 
 - 📊 **Status bar:** model, effort, git branch, session usage and context health, always visible
 - ☕ **Keep-awake:** your Claude session keeps running when you close the laptop lid
 - 📺 **Side browser:** watch Shorts or Reels, or play Subway Surfers, on the right side while Claude works
+- ⏭️ **Prompt queue:** press Ctrl+Z to line up your next prompts while Claude works. They run one after another, and you can see what's next
 
 ```
 Opus 5.5 xhigh │ ⎇ main │ Session ██████░░░░ 58% ↻ 2h13m │ Context ████████░░ 82% (820k/1M) ⚠ │ claudedock:help
@@ -62,7 +63,7 @@ This loads the new `claudedock:` commands without restarting Claude Code.
 claudedock:setup
 ```
 
-This turns on the status bar and creates the keep-awake hotkey. You'll see a short summary when it's done.
+This turns on the status bar, creates the keep-awake hotkey and binds **Ctrl+Z** for the prompt queue (Tab still accepts suggestions). You'll see a short summary when it's done.
 
 ### Step 7: Send any message
 
@@ -233,6 +234,62 @@ claudedock:browse example.com --pane
 
 ---
 
+## Prompt queue: line up your next prompts
+
+Type your next prompt while Claude is still working and press **Ctrl+Z** instead of Enter. It waits in a numbered queue above the prompt box and runs as its own turn as soon as Claude finishes. Type another one and press Ctrl+Z again: it lines up as #2, and so on. Queue as many as you like.
+
+**Tab** is left to Claude Code: it still accepts the dim suggestion in the prompt box and autocomplete.
+
+**About Ctrl+Z:** in macOS and Linux terminals, Ctrl+Z normally suspends Claude Code (sends it to the background, like any Unix program; `fg` brings it back). With ClaudeDock's binding, Ctrl+Z in the prompt box queues instead, so it no longer suspends Claude Code there.
+
+```
+⏭ Queue (3) · 3 waiting · #1 runs when Claude finishes             [ Pause ] [ Clear ]
+  #1 next ▸  fix the failing login test                           [ Now ] [ Edit ] [ ✕ ]
+  #2 waiting then update the README                               [ Now ] [ Edit ] [ ✕ ]
+  #3 waiting bump the version                                     [ Now ] [ Edit ] [ ✕ ]
+ctrl+z queues · tab accepts the suggestion · ctrl+enter sends now · ctrl+x tab picks a row
+```
+
+The queue only shows up while something is waiting in it.
+
+### Keys
+
+| Key | What it does |
+| --- | --- |
+| `Ctrl+Z` | Put what you typed in the queue. If Claude is idle and nothing is waiting, it just runs |
+| `Tab` | Claude Code's own: accept the dim suggestion or the autocomplete pick |
+| `Shift+Tab` | Claude Code's own: cycle permission modes (default, accept edits, plan…) |
+| `Alt+M` / `Option+M` | Also cycles permission modes |
+| `Ctrl+Enter` | Send what you typed right away, skipping the queue (Claude Code's own *send now*) |
+| `Enter` | Send as usual. The queue doesn't touch it |
+| `Ctrl+X Tab` | Jump into the queue. `Tab` or the arrows move between buttons, `Enter` or `Ctrl+Enter` presses one, `Esc` goes back to the prompt |
+
+You can also click the buttons.
+
+### Buttons
+
+| Button | What it does |
+| --- | --- |
+| **Now** | Run this prompt right away. If Claude is busy, it stops the current turn first, the same as pressing Esc |
+| **Edit** | Move the prompt back into the prompt box to change it (empty the box first). Press Ctrl+Z to queue it again |
+| **✕** | Remove it from the queue |
+| **Pause** / **Resume** | While paused, nothing new starts and Ctrl+Z keeps adding to the queue. Resume starts the next prompt |
+| **Clear** | Empty the queue |
+
+### Good to know
+
+- If you stop Claude with **Esc**, or a turn fails, the queue pauses so it doesn't carry on without you. Press **Resume** to go on.
+- Queued prompts are sent as your own words. The transcript marks each one *Prompt from the claudedock plugin*.
+- Prompts with images or other attachments, and slash commands, go to Claude Code's own queue instead, since a plugin can't send attachments again later.
+- `@file` mentions in a queued prompt reach Claude as plain text. Claude can still open the file, it just isn't attached up front.
+- The queue lasts for the current session.
+- Upgrading from an older ClaudeDock that put the queue on Tab or Shift+Tab? Run `claudedock:setup` again: it gives Tab and Shift+Tab back to Claude Code and moves the queue to Ctrl+Z.
+- On macOS, Option+M needs your terminal to send Option as Meta (iTerm2: Profiles → Keys → Left Option key: Esc+; Terminal: Settings → Profiles → Keyboard → Use Option as Meta key).
+- Already use Ctrl+Z or Alt+M for something in `~/.claude/keybindings.json`? Setup leaves your binding alone. Queue with `Ctrl+X Enter` (Claude Code's default for *wait your turn*) instead, or bind `chat:queueSubmit` to another key.
+- Some terminals send `Ctrl+Enter` as a plain Enter. If yours does, use `Ctrl+X Ctrl+S` to send now, and `Enter` to press a queue button.
+
+---
+
 ## Other ways to install
 
 ### From the normal terminal (same install, outside Claude Code)
@@ -262,6 +319,7 @@ Without the plugin you don't get the `claudedock:` commands. Use the hotkey or `
 | One-time settings backup | `~/.claude/settings.json.claudedock-backup` |
 | Hotkey (macOS) | Quick Action `~/Library/Services/ClaudeDock Toggle Awake.workflow` |
 | Hotkey (Windows) | Start Menu shortcut `ClaudeDock Toggle Awake.lnk` |
+| Queue keys | `ctrl+z` → `chat:queueSubmit`, `meta+m` → `chat:cycleMode` and, in the queue, `ctrl+enter` → `abovePrompt:press` in `~/.claude/keybindings.json`. Keys you already bound are left alone |
 
 Nothing else in your settings is touched.
 
@@ -303,7 +361,7 @@ claude -p "/claudedock:setup"
 claudedock:remove
 ```
 
-This removes the status bar and hotkey but keeps the plugin. Run `claudedock:setup` to bring it back.
+This removes the status bar, hotkey and queue keys but keeps the plugin. Run `claudedock:setup` to bring them back.
 
 ---
 
@@ -322,6 +380,7 @@ It:
 - turns keep-awake **OFF** and restores your sleep settings
 - **restores your previous status line**, or removes it if you didn't have one
 - deletes the hotkey (macOS Quick Action / Windows shortcut)
+- takes the queue keys out of `~/.claude/keybindings.json`, leaving your own bindings alone
 - removes the macOS password rule, if you added one (macOS may ask for your password)
 - closes the ClaudeDock side browser and deletes its settings and logins
 - deletes `~/.claude/claudedock/`
@@ -385,6 +444,7 @@ After removing, none of these should exist:
 | --- | --- |
 | All | `~/.claude/claudedock/` folder |
 | All | A `statusLine` entry pointing to `claudedock` in `~/.claude/settings.json` |
+| All | `"tab": "chat:queueSubmit"` or `"ctrl+enter": "abovePrompt:press"` in `~/.claude/keybindings.json` |
 | macOS | `~/Library/Services/ClaudeDock Toggle Awake.workflow` |
 | macOS | `/etc/sudoers.d/claudedock` (remove with `sudo rm /etc/sudoers.d/claudedock`) |
 | Windows | `%APPDATA%\Microsoft\Windows\Start Menu\Programs\ClaudeDock Toggle Awake.lnk` |
@@ -442,6 +502,11 @@ If the files are already gone but keep-awake is still on:
 - Your terminal needs clickable-link support (iTerm2, kitty, WezTerm, and others). macOS Terminal doesn't have it, so type `claudedock:help` instead.
 - Link shown but not clickable? Start Claude Code with `FORCE_HYPERLINK=1 claude`.
 
+**Ctrl+Z doesn't queue**
+- Run `claudedock:setup`, then `/reload-plugins`. Setup binds the key, and the reload loads the queue.
+- Setup says it left `ctrl+z` alone? You already bind Ctrl+Z to something else. Use `Ctrl+X Enter`.
+- Nothing shows above the prompt when Claude is idle? That's expected: with nothing running and nothing waiting, Ctrl+Z just sends.
+
 **Weird colors or symbols**
 - Set `NO_COLOR=1` in your environment for a plain-text bar.
 
@@ -452,6 +517,7 @@ If the files are already gone but keep-awake is still on:
 - **Status bar:** Claude Code runs `statusline.js` after each message (and every 10 seconds), passing session info as JSON: model, effort, context window, rate limits. The script prints one colored line, ending with `claudedock:help` as a clickable link (OSC 8) to the command list. It's plain Node, with no dependencies and no network calls, and it never uses tokens.
 - **Keep-awake:** `awake.js` changes the OS sleep setting and saves its state in `~/.claude/claudedock/state.json`. The status bar reads that file to show the **AWAKE** badge.
 - **Side browser:** `browse.js` either asks your terminal to split (iTerm2 through AppleScript, or the `tmux`, `wezterm` and `kitty` CLIs) and runs Carbonyl in the new pane, or starts Chrome/Brave/Edge in app mode with its own profile, sized to the right ~40% of your screen. Settings live in `~/.claude/claudedock/config.json`.
+- **Prompt queue:** the plugin's hooks module (`hooks/register.tsx`) catches prompts sent with Claude Code's *wait your turn* action (`chat:queueSubmit`, which setup binds to Ctrl+Z), keeps them in the session's state and draws them above the prompt. When a turn ends, it sends the next one.
 - **Hotkey:** Claude Code's own keybindings can't run scripts, so ClaudeDock adds a system-wide shortcut: a macOS Quick Action, or a Windows Start Menu shortcut. That way it works even when Claude Code isn't the focused window.
 
 ```
@@ -459,6 +525,12 @@ claudedock/
 ├── .claude-plugin/marketplace.json     # makes this repo installable with /plugin marketplace add
 ├── plugins/claudedock/
 │   ├── .claude-plugin/plugin.json      # plugin name + version
+│   ├── hooks/
+│   │   ├── hooks.json                  # loads the hooks module
+│   │   ├── register.tsx                # prompt queue: catches Ctrl+Z, draws the queue, sends the next one
+│   │   └── queue.ts                    # queue helpers
+│   ├── types/index.d.ts                # the queue's session state
+│   ├── tests/queue.test.tsx            # claude plugin test
 │   ├── commands/
 │   │   ├── help.md                     # claudedock:help
 │   │   ├── setup.md                    # claudedock:setup
@@ -469,6 +541,7 @@ claudedock/
 │       ├── statusline.js               # draws the bar
 │       ├── awake.js                    # keep-awake for macOS / Windows / Linux
 │       ├── hotkey.js                   # creates / removes the keyboard shortcut
+│       ├── keys.js                     # adds / removes the queue keys in keybindings.json
 │       ├── browse.js                   # side browser (terminal pane or docked window)
 │       ├── install.js                  # setup
 │       ├── uninstall.js                # remove
@@ -492,7 +565,7 @@ claude plugin install claudedock@claudedock
 
 After editing:
 
-- Commands (`commands/*.md`): run `/reload-plugins`.
+- Commands (`commands/*.md`) and the queue (`hooks/`): run `/reload-plugins`.
 - Scripts (`scripts/*.js`): run `claudedock:setup` to copy them to `~/.claude/claudedock/`.
 
 **Check before pushing:**
@@ -500,6 +573,7 @@ After editing:
 ```bash
 claude plugin validate .
 claude plugin validate ./plugins/claudedock
+claude plugin test ./plugins/claudedock
 echo '{"model":{"id":"claude-opus-5-5"},"effort":{"level":"xhigh"},"context_window":{"context_window_size":200000,"total_input_tokens":61234,"used_percentage":31}}' \
   | COLUMNS=130 node plugins/claudedock/scripts/statusline.js
 CLAUDEDOCK_DRY_RUN=1 node plugins/claudedock/scripts/awake.js toggle   # changes state only, not real sleep settings

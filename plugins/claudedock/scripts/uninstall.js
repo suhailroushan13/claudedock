@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 'use strict';
 // ClaudeDock uninstaller: turns keep-awake off (restoring power settings), removes
-// the hotkey, restores your previous status line and deletes ~/.claude/claudedock.
+// the hotkey and queue keys, restores your previous status line and deletes
+// ~/.claude/claudedock.
 
 const L = require('./lib');
 const hotkey = require('./hotkey');
+const keys = require('./keys');
 const { setAwake, macRemoveNopass, SUDOERS } = require('./awake');
 const { fs, APP_DIR, STATE_FILE, PREV_STATUSLINE_FILE } = L;
 
@@ -37,6 +39,7 @@ async function main() {
 
   // 3. Hotkey.
   out.push(`  Hotkey     : ${hotkey.remove() ? 'removed' : 'nothing to remove'}`);
+  out.push(`  Queue keys : ${keys.remove() ? 'removed from keybindings.json' : 'nothing to remove'}`);
 
   // 4. macOS passwordless rule, if `nopass` was used.
   if (process.platform === 'darwin' && fs.existsSync(SUDOERS)) {

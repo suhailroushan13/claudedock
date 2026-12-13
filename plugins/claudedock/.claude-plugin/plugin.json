@@ -1,7 +1,8 @@
 {
   "name": "claudedock",
-  "version": "1.3.1",
-  "description": "Status bar (model, effort, git branch, session limit, context health), keep-awake toggle for lid-closed sessions, and a side browser for shorts, reels and games",
+  "version": "1.4.0",
+  "description": "Status bar (model, effort, git branch, session limit, context health), keep-awake toggle for lid-closed sessions, a side browser for shorts, reels and games, and a Ctrl+Z prompt queue",
+  "types": "./types/index.d.ts",
   "author": {
     "name": "suhailroushan13"
   },
@@ -11,7 +12,8 @@
     "status-bar",
     "keep-awake",
     "browser",
-    "carbonyl"
+    "carbonyl",
+    "queue"
   ],
   "homepage": "https://github.com/suhailroushan13/claudedock",
   "repository": "https://github.com/suhailroushan13/claudedock"

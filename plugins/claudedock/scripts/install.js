@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 'use strict';
 // ClaudeDock installer: copies the scripts to ~/.claude/claudedock, points the
-// Claude Code statusLine at them and sets up the keep-awake hotkey.
+// Claude Code statusLine at them, sets up the keep-awake hotkey and binds the
+// prompt queue keys.
 //
 //   node install.js [--no-hotkey]
 
 const L = require('./lib');
 const hotkey = require('./hotkey');
+const keys = require('./keys');
 const { fs, path, APP_DIR, SETTINGS_FILE, PREV_STATUSLINE_FILE } = L;
 
 function main() {
@@ -50,12 +52,16 @@ function main() {
   const awakeScript = path.join(APP_DIR, 'awake.js');
   const hotkeyResult = process.argv.includes('--no-hotkey') ? 'skipped (--no-hotkey)' : hotkey.install(process.execPath, awakeScript);
 
+  // 4. Keys for the prompt queue (the queue itself is the plugin's hooks module).
+  const keysResult = keys.install();
+
   const lines = [
     'ClaudeDock installed.',
     `  Status bar : ON. It appears after Claude's next reply (no restart needed).`,
     `  Files      : ${APP_DIR}`,
     `  Keep-awake : claudedock:awake [on|off|status]   (or: node "${awakeScript}" on)`,
     `  Hotkey     : ${hotkeyResult}`,
+    `  Queue      : ${keysResult}. Run /reload-plugins if the queue doesn't show up`,
   ];
   if (process.platform === 'darwin') {
     lines.push('  macOS tip  : run claudedock:awake nopass once so the toggle stops asking for your password.');

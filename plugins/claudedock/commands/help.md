@@ -11,7 +11,7 @@ Type any of these as a normal message, no `/` needed.
 | Command | What it does |
 | --- | --- |
 | `claudedock:help` | Show this list |
-| `claudedock:setup` | Turn on the status bar (model, effort, git branch, session %, context health) and create the keep-awake hotkey. Run again after updating |
+| `claudedock:setup` | Turn on the status bar (model, effort, git branch, session %, context health), create the keep-awake hotkey and bind Ctrl+Z for the prompt queue. Run again after updating |
 | `claudedock:awake` | Toggle keep-awake: the computer won't sleep, even with the lid closed, so Claude keeps working |
 | `claudedock:awake on` / `off` | Turn keep-awake on / off |
 | `claudedock:awake status` | Show whether keep-awake is on |
@@ -24,7 +24,8 @@ Type any of these as a normal message, no `/` needed.
 | `claudedock:browse default <preset or url>` | Change the default page |
 | `claudedock:browse mode <auto, pane or window>` | Change the default mode (auto = games in a window, everything else in a pane) |
 | `claudedock:browse list` | Show presets and your current settings |
-| `claudedock:remove` | Remove ClaudeDock: restores your old status line, turns keep-awake off, deletes the hotkey and files |
+| `claudedock:remove` | Remove ClaudeDock: restores your old status line, turns keep-awake off, deletes the hotkey, queue keys and files |
 
+**Prompt queue:** while Claude works, type your next prompt and press `Ctrl+Z` to queue it. Queued prompts show numbered (#1, #2, …) above the prompt box and run one after another. Ctrl+Z normally suspends Claude Code in macOS/Linux terminals; this binding replaces that in the prompt box. `Tab` still accepts suggestions, and `Shift+Tab` (or `Alt+M`, `Option+M` on macOS) cycles permission modes. `Ctrl+Enter` sends right away instead, and `Ctrl+X Tab` lets you pick a queued prompt to run now, edit or remove.
 **Hotkey:** `Ctrl + Option + Cmd + K` (macOS) or `Ctrl + Alt + K` (Windows) toggles keep-awake from any app.
 **Docs:** https://github.com/suhailroushan13/claudedock

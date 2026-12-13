@@ -2,3 +2,5 @@
 node_modules/
 *.log
 *.tmp-*
+# type declarations Claude Code writes beside a plugin it hot-reloads
+plugins/claudedock/.claude-plugin/types/

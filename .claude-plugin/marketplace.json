@@ -1,6 +1,6 @@
 {
   "name": "claudedock",
-  "description": "ClaudeDock: a Claude Code status bar, keep-awake toggle and side browser",
+  "description": "ClaudeDock: a Claude Code status bar, keep-awake toggle, side browser and prompt queue",
   "owner": {
     "name": "suhailroushan13"
   },
@@ -8,7 +8,7 @@
     {
       "name": "claudedock",
       "source": "./plugins/claudedock",
-      "description": "Status bar (model, effort, git branch, session limit, context health), keep-awake toggle for lid-closed sessions, and a side browser for shorts, reels and games"
+      "description": "Status bar (model, effort, git branch, session limit, context health), keep-awake toggle for lid-closed sessions, a side browser for shorts, reels and games, and a Ctrl+Z prompt queue"
     }
   ]
 }
